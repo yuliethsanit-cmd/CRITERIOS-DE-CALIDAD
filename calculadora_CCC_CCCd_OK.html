@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CCC / CCCd — Res. 0565</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#181c24;--surface2:#1f2430;
+  --border:rgba(255,255,255,0.08);
+  --accent:#00d4a0;--accent2:#4f9cf9;--warn:#ffc857;--danger:#ff6b6b;
+  --text:#f0f2f5;--text2:#8a93a8;--text3:#4a5366;
+  --radius:16px;--radius-sm:10px;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:48px;-webkit-font-smoothing:antialiased}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 18px 14px;position:sticky;top:0;z-index:10}
+.badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:rgba(0,212,160,.12);border:1px solid rgba(0,212,160,.25);padding:3px 10px;border-radius:20px;margin-bottom:7px}
+header h1{font-size:19px;font-weight:600;letter-spacing:-.02em}
+header p{font-size:12px;color:var(--text2);margin-top:3px}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface)}
+.tab{flex:1;padding:12px 6px;font-size:12px;font-weight:500;text-align:center;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:.2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.main{padding:16px}
+.section{display:none}.section.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:12px}
+.field-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.field-label{font-size:12px;color:var(--text2);width:130px;flex-shrink:0}
+.field-input{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;padding:10px 12px;text-align:center;outline:none;-webkit-appearance:none;width:100%}
+.field-input:focus{border-color:var(--accent)}
+.field-unit{font-size:10px;color:var(--text3);white-space:nowrap;background:var(--surface2);padding:4px 8px;border-radius:6px;border:1px solid var(--border)}
+.calc-btn{width:100%;background:var(--accent);color:#0f1117;font-family:'IBM Plex Sans',sans-serif;font-size:15px;font-weight:600;padding:14px;border:none;border-radius:var(--radius-sm);cursor:pointer;margin-top:4px;letter-spacing:-.01em}
+.calc-btn:active{opacity:.85}
+.results-wrap{margin-top:16px}
+.metal-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.metal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.metal-name{font-size:14px;font-weight:600}
+.metal-unit{font-size:10px;color:var(--text3);background:var(--surface2);padding:3px 8px;border-radius:6px;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace}
+.vals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.val-box{background:var(--bg);border-radius:8px;padding:9px 8px;border:1px solid var(--border)}
+.val-lbl{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.val-num{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600}
+.ccc{color:var(--text2)}.cccd{color:var(--accent)}.cf{color:var(--accent2)}
+.group-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin:18px 0 8px;padding-left:2px}
+.compare-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-top:4px}
+select.field-input{text-align:left;-webkit-appearance:none;font-family:'IBM Plex Sans',sans-serif;font-size:14px}
+.result-pill{display:none;padding:14px 16px;border-radius:var(--radius-sm);margin-top:10px;font-size:13px;font-weight:500;line-height:1.5}
+.result-pill.ok{background:rgba(0,212,160,.12);border:1px solid rgba(0,212,160,.3);color:var(--accent)}
+.result-pill.fail{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);color:var(--danger)}
+.r-big{font-size:17px;display:block;margin-bottom:4px}
+.formula-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.formula-card h3{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.formula-card .dep{font-size:11px;color:var(--accent2);margin-bottom:12px;font-style:italic}
+.formula-mono{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px 14px;line-height:2;margin-bottom:10px;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
+.formula-example{background:var(--surface2);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.8}
+.formula-example b{color:var(--text);font-weight:500}
+.formula-example .mono{font-family:'IBM Plex Mono',monospace;color:var(--warn);font-size:11px}
+.fixed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.fixed-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 10px}
+.fixed-name{font-size:11px;color:var(--text2);margin-bottom:4px}
+.fixed-val{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--accent)}
+.fixed-unit{font-size:9px;color:var(--text3)}
+.note{font-size:11px;color:var(--text3);line-height:1.6;margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:6px;border-left:2px solid var(--accent2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">Resolución 0565 · Mayo 2026</div>
+  <h1>Calculadora CCC / CCCd</h1>
+  <p>Preservación flora y fauna · Art. 4</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('calc',this)">Calcular</div>
+  <div class="tab" onclick="showTab('compare',this)">Comparar</div>
+  <div class="tab" onclick="showTab('info',this)">Fórmulas</div>
+</div>
+
+<div class="main">
+
+<!-- TAB CALCULAR -->
+<div id="tab-calc" class="section active">
+  <div class="card">
+    <div class="card-title">Parámetros del cuerpo de agua</div>
+    <div class="field-row">
+      <span class="field-label">Dureza total</span>
+      <input class="field-input" type="number" id="dureza" value="100" min="1" max="500" inputmode="decimal"/>
+      <span class="field-unit">mg/L CaCO₃</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">pH</span>
+      <input class="field-input" type="number" id="ph" value="7.5" min="0" max="14" step="0.1" inputmode="decimal"/>
+      <span class="field-unit">unidades</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Temperatura</span>
+      <input class="field-input" type="number" id="temp" value="20" min="0" max="40" step="0.5" inputmode="decimal"/>
+      <span class="field-unit">°C</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">COD</span>
+      <input class="field-input" type="text" id="cod" value="2" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="2"/>
+      <span class="field-unit">mg/L</span>
+    </div>
+    <button class="calc-btn" onclick="calcAll()">Calcular criterios</button>
+  </div>
+  <div class="results-wrap" id="results-wrap"></div>
+</div>
+
+<!-- TAB COMPARAR -->
+<div id="tab-compare" class="section">
+  <div class="compare-card">
+    <div class="card-title">Datos del río</div>
+    <div class="field-row">
+      <span class="field-label">Dureza</span>
+      <input class="field-input" type="number" id="c-dureza" value="100" inputmode="decimal"/>
+      <span class="field-unit">mg/L CaCO₃</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">pH</span>
+      <input class="field-input" type="number" id="c-ph" value="7.5" step="0.1" inputmode="decimal"/>
+      <span class="field-unit">unidades</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Temperatura</span>
+      <input class="field-input" type="number" id="c-temp" value="20" step="0.5" inputmode="decimal"/>
+      <span class="field-unit">°C</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">COD</span>
+      <input class="field-input" type="text" id="c-cod" value="2" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="2"/>
+      <span class="field-unit">mg/L</span>
+    </div>
+  </div>
+  <div class="compare-card" style="margin-top:12px">
+    <div class="card-title">Resultado de laboratorio</div>
+    <div class="field-row">
+      <span class="field-label">Parámetro</span>
+      <select class="field-input" id="c-metal" style="font-size:13px"></select>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Valor medido</span>
+      <input class="field-input" type="number" id="c-val" placeholder="0.00" inputmode="decimal" step="any"/>
+      <span class="field-unit" id="c-unit">µg/L</span>
+    </div>
+    <button class="calc-btn" onclick="doCompare()">Comparar</button>
+    <div class="result-pill" id="cmp-result"></div>
+  </div>
+</div>
+
+<!-- TAB FÓRMULAS -->
+<div id="tab-info" class="section">
+
+  <div class="formula-card">
+    <h3>Metales dependientes de dureza</h3>
+    <div class="dep">Cadmio disuelto · Plomo disuelto · Níquel disuelto · Zinc disuelto · Cromo III disuelto · Plata disuelta</div>
+    <div class="formula-mono">CCC  = e ^ (mC × ln(dureza) + bC)
+CCCd = CCC × CF
+CF   = constante o f(ln(dureza))
+⚠ Dureza máxima: 400 mg/L CaCO₃ (DTS Res. 0565)
+    </div>
+    <div class="formula-example">
+      <b>Ejemplo — Cadmio con dureza = 100 mg/L:</b><br>
+      <span class="mono">mC=0,9789 · bC=-3,866 · CF=1,136672-(ln(100)×0,041838)</span><br>
+      CCCd = e^(0,9789 × 4,605 − 3,866) = e^(0,644) = <b>1,904</b><br>
+      CF   = 1,136672 − (4,605 × 0,041838) = <b>0,9438</b><br>
+      CCCd = 1,904 × 0,9438 = <b>1,797 µg/L</b>
+    </div>
+    <div class="note">Fuente confirmada: <b>US EPA (2019)</b> — verificado en DTS Resolución 0565 de 2026, Tabla 5-31</div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Amoniaco total</h3>
+    <div class="dep">Depende de: pH · Temperatura</div>
+    <div class="formula-mono">PARTE 1 (depende del pH):
+0,0577 ÷ (1 + 10^(pH − 9,33))
+
+PARTE 2 (depende de T):
+Si T &lt; 20°C:
+  2,126 × 10^(0,028 × (25 − T))
+
+Si T ≥ 20°C:
+  2,126 × 10^(0,029 × (25 − T))
+
+CCC = Parte 1 × Parte 2
+    </div>
+    <div class="formula-example">
+      <b>Ejemplo — pH=7,5 · T=15°C:</b><br>
+      <span class="mono">T &lt; 20°C → usa fórmula agua fría</span><br>
+      Parte 1 = 0,0577 ÷ (1 + 10^(7,5−9,33)) = <b>0,0568</b><br>
+      Parte 2 = 2,126 × 10^(0,028×(25−15)) = <b>4,050</b><br>
+      CCC = 0,0568 × 4,050 = <b>0,230 mg N-NH₃/L</b>
+    </div>
+    <div class="note">A mayor pH el amoniaco es más tóxico. Fuente: EPA Ammonia Criteria 2013</div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Aluminio</h3>
+    <div class="dep">Depende de: Dureza · pH · COD</div>
+    <div class="formula-mono">
+      CCC Al = e ^ (<br>
+        &nbsp;&nbsp;1,4858 × ln(dureza)<br>
+        &nbsp;&nbsp;− 0,517 × pH<br>
+        &nbsp;&nbsp;+ 0,381 × ln(COD)<br>
+        &nbsp;&nbsp;+ 0,983<br>
+      )
+    </div>
+    <div class="formula-example">
+      <b>Ejemplo — dureza=100 · pH=7,5 · COD=2 mg/L:</b><br>
+      <span class="mono">ln(100)=4,605 · ln(2)=0,693</span><br>
+      = e^(1,4858×4,605 − 0,517×7,5 + 0,381×0,693 + 0,983)<br>
+      = e^(6,842 − 3,878 + 0,264 + 0,983)<br>
+      = e^(4,211) = <b>67,4 µg/L</b>
+    </div>
+    <div class="note">Basado en el modelo BLM (Biotic Ligand Model). Fuente: EPA Aluminum Criteria 2018</div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Valores fijos — Res. 0565 Art. 4</h3>
+    <div class="dep">Se usan directamente, sin cálculo</div>
+    <div class="fixed-grid">
+      <div class="fixed-item"><div class="fixed-name">Arsénico III</div><div class="fixed-val">0,024<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Arsénico V</div><div class="fixed-val">0,013<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Boro</div><div class="fixed-val">0,09<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Cianuro libre</div><div class="fixed-val">0,003<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Cloro total</div><div class="fixed-val">0,007<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Cromo VI</div><div class="fixed-val">0,00001<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Manganeso</div><div class="fixed-val">1,2<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Mercurio</div><div class="fixed-val">0,00006<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Selenio</div><div class="fixed-val">0,005<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Sulfuro H₂S</div><div class="fixed-val">0,001<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Benceno</div><div class="fixed-val">1,0<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">o-Xileno</div><div class="fixed-val">0,35<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">p-Xileno</div><div class="fixed-val">0,2<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Fenol</div><div class="fixed-val">0,32<span class="fixed-unit"> mg/L</span></div></div>
+      <div class="fixed-item"><div class="fixed-name">Pentaclorofenol</div><div class="fixed-val">0,01<span class="fixed-unit"> mg/L</span></div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const metals=[
+  {name:"Cadmio disuelto",unit:"µg/L",type:"dureza",mC:0.9789,bC:-3.866,cfType:"formula",cfA:1.136672,cfB:0.041838},
+  {name:"Plomo disuelto",unit:"µg/L",type:"dureza",mC:1.273,bC:-4.705,cfType:"formula",cfA:1.46203,cfB:0.145712},
+  {name:"Níquel disuelto",unit:"µg/L",type:"dureza",mC:0.8460,bC:0.0584,cfType:"fixed",cf:0.997},
+  {name:"Zinc disuelto",unit:"µg/L",type:"dureza",mC:0.8473,bC:0.884,cfType:"fixed",cf:0.986},
+  {name:"Cromo III disuelto",unit:"µg/L",type:"dureza",mC:0.8190,bC:0.6848,cfType:"fixed",cf:0.860},
+  {name:"Plata disuelta",unit:"µg/L",type:"dureza",mC:1.72,bC:-6.59,cfType:"fixed",cf:0.85},
+  
+  {name:"Amoniaco total",unit:"mg N-NH₃/L",type:"amoniaco"},
+  {name:"Aluminio",unit:"µg/L",type:"aluminio"},
+  {name:"Cobre",unit:"mg/L",type:"fixed",val:0.0014},
+  {name:"Arsénico III",unit:"mg/L",type:"fixed",val:0.024},
+  {name:"Arsénico V",unit:"mg/L",type:"fixed",val:0.013},
+  {name:"Boro",unit:"mg/L",type:"fixed",val:0.09},
+  {name:"Cianuro libre",unit:"mg/L",type:"fixed",val:0.003},
+  {name:"Cloro total",unit:"mg/L",type:"fixed",val:0.007},
+  {name:"Cromo VI",unit:"mg/L",type:"fixed",val:0.00001},
+  {name:"Manganeso",unit:"mg/L",type:"fixed",val:1.2},
+  {name:"Mercurio",unit:"mg/L",type:"fixed",val:0.00006},
+  {name:"Selenio",unit:"mg/L",type:"fixed",val:0.005},
+  {name:"Sulfuro H₂S",unit:"mg/L",type:"fixed",val:0.001},
+  {name:"Benceno",unit:"mg/L",type:"fixed",val:1.0},
+  {name:"o-Xileno",unit:"mg/L",type:"fixed",val:0.35},
+  {name:"p-Xileno",unit:"mg/L",type:"fixed",val:0.2},
+  {name:"Fenol",unit:"mg/L",type:"fixed",val:0.32},
+  {name:"Pentaclorofenol",unit:"mg/L",type:"fixed",val:0.01},
+];
+
+function getCF(m,h){return m.cfType==="fixed"?m.cf:m.cfA-(Math.log(h)*m.cfB)}
+
+function calcAmoniaco(ph,T){
+  const p1=0.0577/(1+Math.pow(10,ph-9.33));
+  const p2=T<20?2.126*Math.pow(10,0.028*(25-T)):2.126*Math.pow(10,0.029*(25-T));
+  return p1*p2;
+}
+
+function calcAluminio(h,ph,cod){
+  return Math.exp(1.4858*Math.log(h)-0.517*ph+0.381*Math.log(cod+0.001)+0.983);
+}
+
+function fmt(v){
+  if(v===null||v===undefined)return"—";
+  if(v<0.00001)return v.toExponential(3);
+  if(v<0.001)return v.toFixed(6);
+  if(v<0.1)return v.toFixed(5);
+  if(v<10)return v.toFixed(4);
+  return v.toFixed(3);
+}
+
+function calcAll(){
+  let h=parseFloat(document.getElementById("dureza").value)||100;
+  if(h>400){h=400;document.getElementById("dureza").value=400;}
+  const ph=parseFloat(document.getElementById("ph").value)||7.5;
+  const T=parseFloat(document.getElementById("temp").value)||20;
+  const cod=parseFloat(document.getElementById("cod").value.replace(",","."))||2;
+  const wrap=document.getElementById("results-wrap");
+  wrap.innerHTML="";
+  const groups=[
+    {label:"Metales dependientes de dureza",types:["dureza"]},
+    {label:"Dependientes de pH y temperatura",types:["amoniaco"]},
+    {label:"Dependientes de dureza, pH y COD",types:["aluminio"]},
+    {label:"Valores fijos (Res. 0565)",types:["fixed"]},
+  ];
+  groups.forEach(g=>{
+    const mets=metals.filter(m=>g.types.includes(m.type));
+    if(!mets.length)return;
+    const gl=document.createElement("div");
+    gl.className="group-label";
+    gl.textContent=g.label;
+    wrap.appendChild(gl);
+    mets.forEach(m=>{
+      let ccc=null,cccd=null,cf=null,note="";
+      if(m.type==="dureza"){ccc=Math.exp(m.mC*Math.log(h)+m.bC);cf=getCF(m,h);cccd=ccc*cf;}
+      else if(m.type==="amoniaco"){ccc=calcAmoniaco(ph,T);cccd=null;note=`pH=${ph} · T=${T}°C`;}
+      else if(m.type==="aluminio"){ccc=calcAluminio(h,ph,cod);cccd=null;note=`dureza=${h} · pH=${ph} · COD=${cod}`;}
+      else if(m.type==="fixed"){cccd=m.val;}
+      const block=document.createElement("div");
+      block.className="metal-block";
+      const cfStr=cf!==null?fmt(cf):"—";
+      const cccStr=ccc!==null?fmt(ccc):(m.type==="fixed"?"=CCCd":m.type==="amoniaco"||m.type==="aluminio"?"=CCC":"—");
+      block.innerHTML=`
+        <div class="metal-top">
+          <span class="metal-name">${m.name}</span>
+          <span class="metal-unit">${m.unit}</span>
+        </div>
+        <div class="vals">
+          <div class="val-box"><div class="val-lbl">CCC</div><div class="val-num ccc">${cccStr}</div></div>
+          <div class="val-box"><div class="val-lbl">CCCd ✓</div><div class="val-num cccd">${fmt(cccd)}</div></div>
+          <div class="val-box"><div class="val-lbl">CF</div><div class="val-num cf">${cfStr}</div></div>
+        </div>
+        ${note?`<div style="font-size:11px;color:var(--text3);margin-top:8px;font-family:'IBM Plex Mono',monospace">${note}</div>`:""}
+      `;
+      wrap.appendChild(block);
+    });
+  });
+}
+
+function buildSelect(){
+  const sel=document.getElementById("c-metal");
+  metals.forEach((m,i)=>{
+    const o=document.createElement("option");
+    o.value=i;
+    o.textContent=m.name;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change",()=>{document.getElementById("c-unit").textContent=metals[sel.value].unit;});
+}
+
+function doCompare(){
+  let h=parseFloat(document.getElementById("c-dureza").value)||100;
+  if(h>400) h=400;
+  const ph=parseFloat(document.getElementById("c-ph").value)||7.5;
+  const T=parseFloat(document.getElementById("c-temp").value)||20;
+  const cod=parseFloat(document.getElementById("c-cod").value.replace(",","."))||2;
+  const idx=parseInt(document.getElementById("c-metal").value);
+  const val=parseFloat(document.getElementById("c-val").value);
+  const res=document.getElementById("cmp-result");
+  if(isNaN(val)){res.style.display="none";return;}
+  const m=metals[idx];
+  let cccd=null;
+  if(m.type==="dureza"){const ccc=Math.exp(m.mC*Math.log(h)+m.bC);cccd=ccc*getCF(m,h);}
+  else if(m.type==="amoniaco"){cccd=calcAmoniaco(ph,T);}
+  else if(m.type==="aluminio"){cccd=calcAluminio(h,ph,cod);}
+  else if(m.type==="fixed"){cccd=m.val;}
+  res.style.display="block";
+  if(val<=cccd){
+    res.className="result-pill ok";
+    res.innerHTML=`<span class="r-big">✓ CUMPLE el criterio</span>${m.name}: ${fmt(val)} ${m.unit} ≤ CCCd ${fmt(cccd)} ${m.unit}`;
+  }else{
+    res.className="result-pill fail";
+    res.innerHTML=`<span class="r-big">✗ NO CUMPLE el criterio</span>${m.name}: ${fmt(val)} ${m.unit} > CCCd ${fmt(cccd)} ${m.unit}`;
+  }
+}
+
+function showTab(id,el){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  el.classList.add("active");
+}
+
+buildSelect();
+calcAll();
+</script>
+</body>
+</html>
